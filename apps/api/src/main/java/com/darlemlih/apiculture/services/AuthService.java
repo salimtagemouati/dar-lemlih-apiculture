@@ -16,7 +16,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 import java.util.UUID;
 
 @Service
@@ -75,9 +79,12 @@ public class AuthService {
     }
 
     /**
-     * Refresh path: identify the user from the JWT subject (email claim), then
-     * verify the bearer token matches the BCrypt hash we stored on issue. This
-     * keeps refresh tokens hashed at rest while still allowing rotation.
+     * Refresh path: identify the user from the JWT subject (email claim), check
+     * the signature and expiry, then verify the token matches the SHA-256 hash we
+     * stored on issue. Refresh tokens are long random JWTs, so a fast hash is the
+     * right tool: BCrypt only reads the first 72 bytes and costs CPU per attempt.
+     * Hashes written by the older BCrypt version are still accepted until the
+     * next rotation replaces them.
      */
     @Transactional
     public AuthResponse refresh(String refreshToken) {
@@ -91,13 +98,12 @@ public class AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UnauthorizedException("INVALID_REFRESH_TOKEN", "Invalid refresh token"));
 
-        String storedHash = user.getRefreshToken();
-        if (storedHash == null || !passwordEncoder.matches(refreshToken, storedHash)) {
+        // Validate JWT signature + expiry first, so forged tokens are rejected cheaply.
+        if (!jwtUtils.validateToken(refreshToken, user, "refresh")) {
             throw new UnauthorizedException("INVALID_REFRESH_TOKEN", "Invalid refresh token");
         }
 
-        // Validate JWT signature + expiry before issuing a new pair.
-        if (!jwtUtils.validateToken(refreshToken, user, "refresh")) {
+        if (!refreshTokenMatches(refreshToken, user.getRefreshToken())) {
             throw new UnauthorizedException("INVALID_REFRESH_TOKEN", "Invalid refresh token");
         }
 
@@ -171,8 +177,30 @@ public class AuthService {
     }
 
     private void storeHashedRefreshToken(User user, String rawRefreshToken) {
-        user.setRefreshToken(passwordEncoder.encode(rawRefreshToken));
+        user.setRefreshToken(sha256Hex(rawRefreshToken));
         userRepository.save(user);
+    }
+
+    private boolean refreshTokenMatches(String rawRefreshToken, String storedHash) {
+        if (storedHash == null) {
+            return false;
+        }
+        if (storedHash.startsWith("$2")) {
+            // Legacy BCrypt hash from before the switch to SHA-256.
+            return passwordEncoder.matches(rawRefreshToken, storedHash);
+        }
+        return MessageDigest.isEqual(
+                sha256Hex(rawRefreshToken).getBytes(StandardCharsets.US_ASCII),
+                storedHash.getBytes(StandardCharsets.US_ASCII));
+    }
+
+    static String sha256Hex(String value) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        }
     }
 
     private AuthResponse buildAuthResponse(User user, String accessToken, String refreshToken) {
