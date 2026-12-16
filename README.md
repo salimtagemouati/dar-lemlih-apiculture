@@ -6,9 +6,19 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?logo=stripe&logoColor=white)](https://stripe.com/)
+[![CI](https://github.com/salimtagemouati/dar-lemlih-apiculture/actions/workflows/ci.yml/badge.svg)](https://github.com/salimtagemouati/dar-lemlih-apiculture/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Proprietary-red.svg)](#license)
 
 > A premium, multilingual e-commerce platform for Moroccan terroir honey products. Built with Next.js 14 (App Router) and a Spring Boot 3.2 REST API, with full Arabic RTL support and a Cormorant Garamond × Inter editorial design system.
+
+---
+
+## At a glance
+
+- **What it is:** a full-stack online shop for Moroccan honey, in French, English and Arabic (right-to-left).
+- **What I built:** the Spring Boot 3.2 API (JWT auth with hashed refresh tokens, Stripe Checkout with signature-verified, idempotent webhooks, optimistic locking against overselling, Flyway migrations) and the Next.js 14 storefront (Server Actions, server-synced cart, account area).
+- **Quality:** JUnit and Mockito tests on the API, ESLint, type checks, Vitest and Playwright on the web app, all run in GitHub Actions.
+- **Stack:** Java 21 · Spring Boot · MySQL · Next.js 14 · TypeScript · Tailwind · next-intl · Stripe.
 
 ---
 
