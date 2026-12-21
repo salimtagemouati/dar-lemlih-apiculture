@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/salimtagemouati/dar-lemlih-apiculture/actions/workflows/ci.yml/badge.svg)](https://github.com/salimtagemouati/dar-lemlih-apiculture/actions/workflows/ci.yml)
 
+[![Proprietary license](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
+
 > A multilingual e-commerce platform for Moroccan terroir honey products. Built with Next.js 14 (App Router) and a Spring Boot 3.2 REST API, with full Arabic RTL support and a Cormorant Garamond × Inter editorial design system.
 
 ---
@@ -43,6 +45,8 @@ cd apps/api
 `DataInitializer` (active under the `dev` profile only) creates `admin@darlemlih.ma` and `customer@darlemlih.ma` at runtime using `PasswordEncoder.encode()`. The default password is taken from the `SEED_DEFAULT_PASSWORD` env var (`ChangeMe!2025` if unset). **No BCrypt hashes are committed in SQL.**
 
 ### 4. Run the web app
+
+In a second terminal at the repository root, run
 ```bash
 cd apps/web
 npm ci

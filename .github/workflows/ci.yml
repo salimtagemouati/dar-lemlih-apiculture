@@ -18,12 +18,6 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
-      - name: Cache Maven repository
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-m2-
       - name: Run tests
         working-directory: apps/api
         # `verify` runs unit + integration tests against the `test` profile (H2).
@@ -59,16 +53,10 @@ jobs:
           NEXT_PUBLIC_API_URL: http://localhost:8080
         run: npm run build
 
-  # The Docker / E2E pipelines depend on infra/docker/* which is not yet checked
-  # in. They will be re-enabled once those stacks land. Leaving them out of CI
-  # rather than letting them fail (or worse, masking failures with `|| true`).
-
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-latest
     needs: [backend, frontend]
-    # Only run on PRs/pushes that touch the web or api app code, to avoid
-    # spending CI time on docs-only changes.
     if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
     services:
       mysql:
@@ -99,23 +87,18 @@ jobs:
           cache: 'npm'
           cache-dependency-path: apps/web/package-lock.json
 
-      - name: Required env vars present
-        run: |
-          # Fail fast if the runner forgot to wire the secrets we need at runtime.
-          test -n "${JWT_SECRET}" || (echo "::error::JWT_SECRET secret is missing" && exit 1)
-        env:
-          # JWT_SECRET defaults to a generated value for E2E only; in production
-          # this must come from a real secret store.
-          JWT_SECRET: e2e-test-secret-must-be-at-least-32-characters-long-okok
+      - name: Generate an ephemeral signing key
+        run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
       - name: Build & start API (background)
         working-directory: apps/api
         env:
           SPRING_PROFILES_ACTIVE: dev
+          # This storefront suite has MySQL but no SMTP server.
+          MANAGEMENT_HEALTH_MAIL_ENABLED: 'false'
           DB_URL: jdbc:mysql://localhost:3306/darlemlih?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
           DB_USERNAME: dar
           DB_PASSWORD: lemlih
-          JWT_SECRET: e2e-test-secret-must-be-at-least-32-characters-long-okok
           JWT_ACCESS_TOKEN_EXPIRATION: 900000
           JWT_REFRESH_TOKEN_EXPIRATION: 604800000
           PAYMENT_PROVIDER: mock
@@ -124,9 +107,7 @@ jobs:
           mvn -B -DskipTests package
           java -jar target/*.jar &
           # Wait until /actuator/health is healthy.
-          for i in $(seq 1 60); do
-            curl -fsS http://localhost:8080/actuator/health && break || sleep 2
-          done
+          curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-connrefused --max-time 5 http://localhost:8080/actuator/health -o /dev/null
 
       - name: Build & start web (background)
         working-directory: apps/web
@@ -137,9 +118,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run build
           npm run start -- --port 3000 &
-          for i in $(seq 1 30); do
-            curl -fsS http://localhost:3000/fr && break || sleep 2
-          done
+          curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-connrefused --max-time 5 http://localhost:3000/fr -o /dev/null
 
       - name: Run Playwright E2E
         working-directory: apps/web
