@@ -1,19 +1,59 @@
-# 🍯 Dar Lemlih — Moroccan Terroir E-Commerce
+# Dar Lemlih — Moroccan Terroir E-Commerce
 
-[![Next.js](https://img.shields.io/badge/Next.js-14-000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?logo=stripe&logoColor=white)](https://stripe.com/)
 [![CI](https://github.com/salimtagemouati/dar-lemlih-apiculture/actions/workflows/ci.yml/badge.svg)](https://github.com/salimtagemouati/dar-lemlih-apiculture/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Proprietary-red.svg)](#license)
 
-> A premium, multilingual e-commerce platform for Moroccan terroir honey products. Built with Next.js 14 (App Router) and a Spring Boot 3.2 REST API, with full Arabic RTL support and a Cormorant Garamond × Inter editorial design system.
+> A multilingual e-commerce platform for Moroccan terroir honey products. Built with Next.js 14 (App Router) and a Spring Boot 3.2 REST API, with full Arabic RTL support and a Cormorant Garamond × Inter editorial design system.
 
 ---
 
-## At a glance
+## Quick start
+
+### Prerequisites
+| Tool | Version |
+|---|---|
+| Node.js | 20+ |
+| Java (Temurin) | 21 |
+| MySQL | 8.0 |
+| Stripe account (test mode) | optional in dev (set `PAYMENT_PROVIDER=mock`) |
+
+### 1. Clone
+```bash
+git clone https://github.com/salimtagemouati/dar-lemlih-apiculture.git
+cd dar-lemlih-apiculture
+```
+
+### 2. Configure environment
+
+```bash
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+```
+
+Fill in at minimum:
+- `JWT_SECRET` — 64+ char random string (generate with `openssl rand -hex 32`).
+- `DB_USERNAME` / `DB_PASSWORD` — credentials for your local MySQL.
+- `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — only required if `PAYMENT_PROVIDER=stripe`.
+
+### 3. Run the API
+```bash
+cd apps/api
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+`DataInitializer` (active under the `dev` profile only) creates `admin@darlemlih.ma` and `customer@darlemlih.ma` at runtime using `PasswordEncoder.encode()`. The default password is taken from the `SEED_DEFAULT_PASSWORD` env var (`ChangeMe!2025` if unset). **No BCrypt hashes are committed in SQL.**
+
+### 4. Run the web app
+```bash
+cd apps/web
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000.
+
+---
+
+## What it does
 
 - **What it is:** a full-stack online shop for Moroccan honey, in French, English and Arabic (right-to-left).
 - **What I built:** the Spring Boot 3.2 API (JWT auth with hashed refresh tokens, Stripe Checkout with signature-verified, idempotent webhooks, optimistic locking against overselling, Flyway migrations) and the Next.js 14 storefront (Server Actions, server-synced cart, account area).
@@ -22,7 +62,7 @@
 
 ---
 
-## ✨ Features
+## Features
 
 ### Storefront (Next.js)
 - **Premium editorial design** — Cormorant Garamond × Inter pairing, honey/earth/stone palette, full-bleed hero, glassmorphism accents, Aesop-style catalog cards.
@@ -45,7 +85,7 @@
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 dar-lemlih-apiculture/
@@ -102,7 +142,7 @@ Browser ──► Next.js (Server Components / Server Actions)
 
 ---
 
-## 🔐 Authentication model
+## Authentication model
 
 The API is **stateless** Spring Security + JWT. Frontend cookies are HttpOnly, SameSite=Lax, Secure in production.
 
@@ -126,7 +166,7 @@ Public endpoints (no JWT required):
 
 ---
 
-## 💳 Payments (Stripe)
+## Payments (Stripe)
 
 The checkout flow:
 
@@ -145,54 +185,7 @@ Provider selection is profile-driven:
 
 ---
 
-## 🚀 Getting started
-
-### Prerequisites
-| Tool | Version |
-|---|---|
-| Node.js | 20+ |
-| Java (Temurin) | 21 |
-| MySQL | 8.0 |
-| Stripe account (test mode) | optional in dev (set `PAYMENT_PROVIDER=mock`) |
-
-### 1. Clone
-```bash
-git clone https://github.com/salimtagemouati/dar-lemlih-apiculture.git
-cd dar-lemlih-apiculture
-```
-
-### 2. Configure environment
-
-```bash
-cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env
-```
-
-Fill in at minimum:
-- `JWT_SECRET` — 64+ char random string (generate with `openssl rand -hex 32`).
-- `DB_USERNAME` / `DB_PASSWORD` — credentials for your local MySQL.
-- `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — only required if `PAYMENT_PROVIDER=stripe`.
-
-### 3. Run the API
-```bash
-cd apps/api
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
-
-`DataInitializer` (active under the `dev` profile only) creates `admin@darlemlih.ma` and `customer@darlemlih.ma` at runtime using `PasswordEncoder.encode()`. The default password is taken from the `SEED_DEFAULT_PASSWORD` env var (`ChangeMe!2025` if unset). **No BCrypt hashes are committed in SQL.**
-
-### 4. Run the web app
-```bash
-cd apps/web
-npm install
-npm run dev
-```
-
-Open http://localhost:3000.
-
----
-
-## 🚀 Portfolio deployment
+## Portfolio deployment
 
 For a public portfolio demo, use the dedicated `portfolio` API profile. It uses a persistent H2 database, runtime demo seed data, local upload storage, and mock checkout redirects. The strict `prod` profile is still available for real commerce with MySQL + Stripe.
 
@@ -229,7 +222,7 @@ Both use `SEED_DEFAULT_PASSWORD`.
 
 ---
 
-## 🌍 Environment variables
+## Environment variables
 
 ### Backend (`apps/api/.env`)
 
@@ -270,7 +263,7 @@ Both use `SEED_DEFAULT_PASSWORD`.
 
 ---
 
-## 🧪 Testing & quality
+## Testing & quality
 
 | Surface | Command | Tooling |
 |---|---|---|
@@ -285,7 +278,7 @@ CI runs all of the above on every push/PR to `main`/`develop`. See `.github/work
 
 ---
 
-## 🌐 Internationalisation
+## Internationalisation
 
 Powered by `next-intl`. Locale is a mandatory URL prefix (`/fr`, `/en`, `/ar`). RTL is handled with Tailwind logical properties (`ps-`, `pe-`, `me-`, `ms-`, `start-`, `end-`).
 
@@ -297,7 +290,7 @@ Powered by `next-intl`. Locale is a mandatory URL prefix (`/fr`, `/en`, `/ar`). 
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [x] Persistent server-synced cart
 - [x] Stripe Checkout integration (Web + API)
@@ -310,7 +303,9 @@ Powered by `next-intl`. Locale is a mandatory URL prefix (`/fr`, `/en`, `/ar`). 
 
 ---
 
-## 📄 License
+## License
+
+[Proprietary](LICENSE)
 
 © 2026 Dar Lemlih Apiculture. All rights reserved. Proprietary software.
 
