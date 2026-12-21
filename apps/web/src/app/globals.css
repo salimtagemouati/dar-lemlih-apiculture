@@ -260,9 +260,9 @@ body {
 
 /* RTL adjustments — fall back to Arabic font in RTL contexts */
 [dir="rtl"] .font-display {
-  font-family: "Noto Sans Arabic", var(--font-display), serif;
+  font-family: var(--font-arabic), var(--font-display), serif;
 }
 
 [dir="rtl"] .font-sans {
-  font-family: "Noto Sans Arabic", var(--font-sans), system-ui;
+  font-family: var(--font-arabic), var(--font-sans), system-ui;
 }

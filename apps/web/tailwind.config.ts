@@ -142,7 +142,7 @@ const config: Config = {
       fontFamily: {
         display: ['var(--font-display)', 'serif'],
         sans: ['var(--font-sans)', 'system-ui'],
-        arabic: ['"Noto Sans Arabic"', 'system-ui']
+        arabic: ['var(--font-arabic)', 'system-ui']
       },
       fontSize: {
         'hero': ['clamp(2.5rem, 5vw + 1rem, 4.5rem)', { lineHeight: '1.08', letterSpacing: '-0.02em' }],
