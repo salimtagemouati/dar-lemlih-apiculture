@@ -22,8 +22,8 @@ const REFRESH_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 const isProd = process.env.NODE_ENV === 'production';
 
-function setSessionCookies(response: AuthResponse) {
-  const jar = cookies();
+async function setSessionCookies(response: AuthResponse) {
+  const jar = await cookies();
   jar.set(ACCESS_COOKIE, response.accessToken, {
     httpOnly: true,
     secure: isProd,
@@ -40,8 +40,8 @@ function setSessionCookies(response: AuthResponse) {
   });
 }
 
-function clearSessionCookies() {
-  const jar = cookies();
+async function clearSessionCookies() {
+  const jar = await cookies();
   jar.delete(ACCESS_COOKIE);
   jar.delete(REFRESH_COOKIE);
 }
@@ -53,7 +53,7 @@ type ActionResult<T> =
 export async function loginAction(data: LoginPayload): Promise<ActionResult<User>> {
   try {
     const response = await apiLogin(data);
-    setSessionCookies(response);
+    await setSessionCookies(response);
     return { success: true, user: response.user };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Login failed';
@@ -64,7 +64,7 @@ export async function loginAction(data: LoginPayload): Promise<ActionResult<User
 export async function registerAction(data: RegisterPayload): Promise<ActionResult<User>> {
   try {
     const response = await apiRegister({ ...data, phone: data.phone || '' });
-    setSessionCookies(response);
+    await setSessionCookies(response);
     return { success: true, user: response.user };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Registration failed';
@@ -79,24 +79,24 @@ export async function registerAction(data: RegisterPayload): Promise<ActionResul
  * unauthenticated).
  */
 export async function refreshAction(): Promise<string | null> {
-  const refreshToken = cookies().get(REFRESH_COOKIE)?.value;
+  const refreshToken = (await cookies()).get(REFRESH_COOKIE)?.value;
   if (!refreshToken) return null;
   try {
     const response = await apiRefresh(refreshToken);
-    setSessionCookies(response);
+    await setSessionCookies(response);
     return response.accessToken;
   } catch {
-    clearSessionCookies();
+    await clearSessionCookies();
     return null;
   }
 }
 
 export async function logoutAction(): Promise<void> {
-  const token = cookies().get(ACCESS_COOKIE)?.value;
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (token) {
     await apiLogout(token);
   }
-  clearSessionCookies();
+  await clearSessionCookies();
 }
 
 /**
@@ -105,7 +105,7 @@ export async function logoutAction(): Promise<void> {
  * once before giving up.
  */
 export async function getSessionAction(): Promise<User | null> {
-  let token = cookies().get(ACCESS_COOKIE)?.value;
+  let token = (await cookies()).get(ACCESS_COOKIE)?.value;
 
   if (!token) {
     token = (await refreshAction()) ?? undefined;
@@ -121,7 +121,7 @@ export async function getSessionAction(): Promise<User | null> {
     try {
       return await apiGetMe(refreshed);
     } catch {
-      clearSessionCookies();
+      await clearSessionCookies();
       return null;
     }
   }

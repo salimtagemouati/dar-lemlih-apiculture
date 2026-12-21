@@ -12,8 +12,9 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = { title: 'Mes commandes · Dar Lemlih' };
 
-export default async function OrdersPage({ params }: { params: { locale: Locale } }) {
-  setRequestLocale(params.locale);
+export default async function OrdersPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const route = await params;
+  setRequestLocale(route.locale);
 
   let orders: OrderDto[] = [];
   try {
@@ -44,7 +45,7 @@ export default async function OrdersPage({ params }: { params: { locale: Locale 
             Aucune commande pour le moment.
           </p>
           <Link
-            href={`/${params.locale}/products` as `/${string}`}
+            href={`/${route.locale}/products` as `/${string}`}
             className="text-sm font-medium text-amber-600 hover:text-amber-700"
           >
             Découvrir la collection →
@@ -63,17 +64,17 @@ export default async function OrdersPage({ params }: { params: { locale: Locale 
                     {order.orderNumber}
                   </p>
                   <p className="text-xs text-charcoal-500 dark:text-charcoal-400">
-                    {formatDate(order.createdAt, params.locale)} · {order.items.length} article{order.items.length > 1 ? 's' : ''}
+                    {formatDate(order.createdAt, route.locale)} · {order.items.length} article{order.items.length > 1 ? 's' : ''}
                   </p>
                 </div>
                 <OrderStatusBadge status={order.status} />
               </div>
               <div className="mt-4 flex items-center justify-between">
                 <p className="text-base font-medium text-charcoal-900 dark:text-amber-50">
-                  {formatPriceMAD(order.total, params.locale)}
+                  {formatPriceMAD(order.total, route.locale)}
                 </p>
                 <Link
-                  href={`/${params.locale}/account/orders/${encodeURIComponent(order.orderNumber)}` as `/${string}`}
+                  href={`/${route.locale}/account/orders/${encodeURIComponent(order.orderNumber)}` as `/${string}`}
                   className="text-sm font-semibold text-amber-600 hover:text-amber-700"
                 >
                   Voir le détail →

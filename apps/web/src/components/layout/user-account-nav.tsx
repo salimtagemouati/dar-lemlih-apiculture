@@ -1,5 +1,6 @@
 'use client';
 
+import { useHydrated } from './use-hydrated';
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -24,11 +25,10 @@ export function UserAccountNav() {
   const locale = useLocale();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
-    setMounted(true);
     void getSessionAction().then(setUser);
   }, []);
 

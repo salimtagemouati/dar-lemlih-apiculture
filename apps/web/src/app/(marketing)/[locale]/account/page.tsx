@@ -7,12 +7,13 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = { title: 'Mon profil · Dar Lemlih' };
 
-export default async function AccountPage({ params }: { params: { locale: Locale } }) {
-  setRequestLocale(params.locale);
+export default async function AccountPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const route = await params;
+  setRequestLocale(route.locale);
 
   const session = await getSessionAction();
   if (!session) {
-    redirect(`/${params.locale}/login?redirectTo=/${params.locale}/account`);
+    redirect(`/${route.locale}/login?redirectTo=/${route.locale}/account`);
   }
 
   return (

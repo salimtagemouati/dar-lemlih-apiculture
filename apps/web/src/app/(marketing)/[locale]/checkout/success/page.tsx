@@ -12,12 +12,13 @@ export default async function CheckoutSuccessPage({
   params,
   searchParams
 }: {
-  params: { locale: Locale };
-  searchParams: { [key: string]: string | string[] | undefined };
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  setRequestLocale(params.locale);
+  const route = await params;
+  setRequestLocale(route.locale);
 
-  const orderRaw = searchParams.order;
+  const orderRaw = (await searchParams).order;
   const orderNumber = typeof orderRaw === 'string' ? orderRaw : undefined;
 
   return (
@@ -46,14 +47,14 @@ export default async function CheckoutSuccessPage({
           {orderNumber && (
             <Button asChild variant="default" className="rounded-full">
               <Link
-                href={`/${params.locale}/account/orders/${encodeURIComponent(orderNumber)}` as `/${string}`}
+                href={`/${route.locale}/account/orders/${encodeURIComponent(orderNumber)}` as `/${string}`}
               >
                 Voir ma commande
               </Link>
             </Button>
           )}
           <Button asChild variant="outline" className="rounded-full">
-            <Link href={`/${params.locale}/products` as `/${string}`}>
+            <Link href={`/${route.locale}/products` as `/${string}`}>
               Continuer mes achats
             </Link>
           </Button>

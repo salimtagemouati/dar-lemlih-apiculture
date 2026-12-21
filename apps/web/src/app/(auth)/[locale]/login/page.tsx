@@ -9,14 +9,14 @@ import { CookieBanner } from '@/components/layout/cookie-banner';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 
-export async function generateMetadata({ params: _params }: { params: { locale: Locale } }): Promise<Metadata> {
+export async function generateMetadata({ params: _params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   return {
     title: 'Sign in'
   };
 }
 
-export default async function LoginPage({ params }: { params: { locale: Locale } }) {
-  const { locale } = params;
+export default async function LoginPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
 
   if (!locales.includes(locale)) {
     notFound();

@@ -83,7 +83,7 @@ export function CheckoutForm({ cart, locale, userName, userPhone }: CheckoutForm
 
     if (result.paymentUrl) {
       // Redirect to Stripe Checkout (or mock URL).
-      window.location.href = result.paymentUrl;
+      window.location.assign(result.paymentUrl);
       return;
     }
 

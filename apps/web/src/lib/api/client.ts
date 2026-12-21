@@ -93,7 +93,7 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
     headers['Content-Type'] = 'application/json';
   }
   if (!options.anonymous) {
-    const accessToken = cookies().get('dar-lemlih-token')?.value;
+    const accessToken = (await cookies()).get('dar-lemlih-token')?.value;
     if (accessToken) {
       headers['Authorization'] = `Bearer ${accessToken}`;
     }

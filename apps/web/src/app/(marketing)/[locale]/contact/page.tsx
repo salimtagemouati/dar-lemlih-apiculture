@@ -5,18 +5,20 @@ import { Section } from '@/components/blocks/section';
 import { ContactForm } from '@/components/blocks/contact-form';
 import { Mail, MapPin, Clock } from 'lucide-react';
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }): Promise<Metadata> {
-  const t = await getTranslations({ locale: params.locale, namespace: 'contact' });
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const route = await params;
+  const t = await getTranslations({ locale: route.locale, namespace: 'contact' });
   return {
     title: t('title'),
     description: t('subtitle'),
   };
 }
 
-export default async function ContactPage({ params }: { params: { locale: Locale } }) {
-  setRequestLocale(params.locale);
+export default async function ContactPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const route = await params;
+  setRequestLocale(route.locale);
 
-  const t = await getTranslations({ locale: params.locale, namespace: 'contact' });
+  const t = await getTranslations({ locale: route.locale, namespace: 'contact' });
 
   const contactInfo = [
     { icon: Mail, label: t('info.email'), href: 'mailto:concierge@dar-lemlih.com' },
@@ -67,7 +69,7 @@ export default async function ContactPage({ params }: { params: { locale: Locale
 
           {/* Contact Form */}
           <div className="rounded-3xl border border-white/20 bg-white/70 p-8 shadow-glass backdrop-blur-xl sm:p-10 dark:border-white/8 dark:bg-charcoal-900/60">
-            <ContactForm locale={params.locale} />
+            <ContactForm locale={route.locale} />
           </div>
         </div>
       </Section>

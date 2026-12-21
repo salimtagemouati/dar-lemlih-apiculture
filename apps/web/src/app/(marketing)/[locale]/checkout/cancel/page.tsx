@@ -7,8 +7,9 @@ import type { Locale } from '@/i18n/routing';
 
 export const metadata = { title: 'Paiement annulé · Dar Lemlih' };
 
-export default async function CheckoutCancelPage({ params }: { params: { locale: Locale } }) {
-  setRequestLocale(params.locale);
+export default async function CheckoutCancelPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const route = await params;
+  setRequestLocale(route.locale);
 
   return (
     <Section>
@@ -25,10 +26,10 @@ export default async function CheckoutCancelPage({ params }: { params: { locale:
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button asChild variant="default" className="rounded-full">
-            <Link href={`/${params.locale}/checkout` as `/${string}`}>Réessayer</Link>
+            <Link href={`/${route.locale}/checkout` as `/${string}`}>Réessayer</Link>
           </Button>
           <Button asChild variant="outline" className="rounded-full">
-            <Link href={`/${params.locale}/products` as `/${string}`}>
+            <Link href={`/${route.locale}/products` as `/${string}`}>
               Continuer mes achats
             </Link>
           </Button>

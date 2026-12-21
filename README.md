@@ -4,7 +4,7 @@
 
 [![Proprietary license](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
 
-> A multilingual e-commerce platform for Moroccan terroir honey products. Built with Next.js 14 (App Router) and a Spring Boot 3.2 REST API, with full Arabic RTL support and a Cormorant Garamond × Inter editorial design system.
+> A multilingual e-commerce platform for Moroccan terroir honey products. Built with Next.js 16 (App Router) and a Spring Boot 3.2 REST API, with full Arabic RTL support and a Cormorant Garamond × Inter editorial design system.
 
 ---
 
@@ -13,7 +13,7 @@
 ### Prerequisites
 | Tool | Version |
 |---|---|
-| Node.js | 20+ |
+| Node.js | 22+ |
 | Java (Temurin) | 21 |
 | MySQL | 8.0 |
 | Stripe account (test mode) | optional in dev (set `PAYMENT_PROVIDER=mock`) |
@@ -60,9 +60,9 @@ Open http://localhost:3000.
 ## What it does
 
 - **What it is:** a full-stack online shop for Moroccan honey, in French, English and Arabic (right-to-left).
-- **What I built:** the Spring Boot 3.2 API (JWT auth with hashed refresh tokens, Stripe Checkout with signature-verified, idempotent webhooks, optimistic locking against overselling, Flyway migrations) and the Next.js 14 storefront (Server Actions, server-synced cart, account area).
+- **What I built:** the Spring Boot 3.2 API (JWT auth with hashed refresh tokens, Stripe Checkout with signature-verified, idempotent webhooks, optimistic locking against overselling, Flyway migrations) and the Next.js 16 storefront (Server Actions, server-synced cart, account area).
 - **Quality:** JUnit and Mockito tests on the API, ESLint, type checks, Vitest and Playwright on the web app, all run in GitHub Actions.
-- **Stack:** Java 21 · Spring Boot · MySQL · Next.js 14 · TypeScript · Tailwind · next-intl · Stripe.
+- **Stack:** Java 21 · Spring Boot · MySQL · Next.js 16 · TypeScript · Tailwind · next-intl · Stripe.
 
 ---
 
@@ -115,7 +115,7 @@ dar-lemlih-apiculture/
 │   │       └── db/migration/                # Flyway core migrations (V1–V5)
 │   │           db/migration-dev/            # dev-only seed (orders + addresses)
 │   │
-│   └── web/                                 # Next.js 14 frontend (App Router)
+│   └── web/                                 # Next.js 16 frontend (App Router)
 │       ├── src/app/
 │       │   ├── (marketing)/[locale]/        # Localized marketing routes:
 │       │   │     page.tsx                   #   /[locale]            (home)
@@ -263,7 +263,6 @@ Both use `SEED_DEFAULT_PASSWORD`.
 |---|---|
 | `NEXT_PUBLIC_API_URL` | Spring Boot API base URL. Defaults to `http://localhost:8080`. **Bundled into the client; do not put secrets here.** |
 | `PLAYWRIGHT_BASE_URL` | Optional override for E2E. Defaults to `http://localhost:3000`. |
-| `DISABLE_CONTENTLAYER` | Optional `true` — skip MDX content during builds. |
 
 ---
 
@@ -275,7 +274,7 @@ Both use `SEED_DEFAULT_PASSWORD`.
 | Frontend type check | `cd apps/web && npm run typecheck` | `tsc --noEmit`. |
 | Frontend lint | `cd apps/web && npm run lint` | ESLint (Next.js config + TS recommended-type-checked). |
 | Frontend unit | `cd apps/web && npm test` | Vitest (`--passWithNoTests`). |
-| Frontend production build | `cd apps/web && npm run build` | Next.js + Contentlayer. |
+| Frontend production build | `cd apps/web && npm run build` | Next.js with Webpack. |
 | E2E | `cd apps/web && npm run playwright:test` | Playwright (default `http://localhost:3000`). |
 
 CI runs all of the above on every push/PR to `main`/`develop`. See `.github/workflows/ci.yml`.

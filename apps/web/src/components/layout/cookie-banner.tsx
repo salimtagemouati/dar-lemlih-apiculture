@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useHydrated } from './use-hydrated';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Cookie } from 'lucide-react';
@@ -14,32 +15,26 @@ type CookiePreferences = {
 
 export function CookieBanner() {
   const t = useTranslations('cookieBanner');
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (!stored) {
-      setVisible(true);
-      return;
-    }
-    try {
-      const parsed = JSON.parse(stored) as CookiePreferences;
-      if (!parsed.accepted) {
-        setVisible(true);
-      }
-    } catch (error) {
-      console.warn('Invalid cookie preference payload', error);
-      setVisible(true);
-    }
-  }, []);
+  const hydrated = useHydrated();
+  const [dismissed, setDismissed] = useState(false);
 
   const accept = () => {
     const payload: CookiePreferences = { accepted: true, timestamp: Date.now() };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    setVisible(false);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Private browsing may block storage. Honor dismissal for this session.
+    }
+    setDismissed(true);
   };
 
-  if (!visible) return null;
+  if (!hydrated || dismissed) return null;
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored && JSON.parse(stored)?.accepted === true) return null;
+  } catch {
+    // Missing or invalid preferences require a new choice.
+  }
 
   return (
     <div

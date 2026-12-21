@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FlatCompat } from '@eslint/eslintrc';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
 import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from '@typescript-eslint/eslint-plugin';
@@ -10,17 +11,12 @@ import testingLibrary from 'eslint-plugin-testing-library';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const compat = new FlatCompat({
-  baseDirectory: __dirname
-});
-
 const eslintConfig = [
   {
     ignores: ['.next/**', '.contentlayer/**', 'dist/**', 'node_modules/**', 'contentlayer/generated/**']
   },
-  ...compat.config({
-    extends: ['next/core-web-vitals', 'next/typescript']
-  }),
+  ...nextVitals,
+  ...nextTs,
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -36,7 +32,6 @@ const eslintConfig = [
       }
     },
     plugins: {
-      '@typescript-eslint': tseslint,
       'testing-library': testingLibrary
     },
     rules: {
