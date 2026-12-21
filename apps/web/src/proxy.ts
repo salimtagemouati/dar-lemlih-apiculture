@@ -18,7 +18,7 @@ export const config = {
   matcher: ['/((?!api|_next|_vercel|.*\\..*).*)']
 };
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   // 1. Handle locale routing using next-intl
   const res = intlMiddleware(req);
 

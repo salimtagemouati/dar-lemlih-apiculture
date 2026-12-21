@@ -1,11 +1,11 @@
-# Dar Lemlih Web — Next.js 14 App Router
+# Dar Lemlih Web — Next.js 16 App Router
 
-Premium Moroccan apiculture storefront built with **Next.js 14**, **TypeScript**, **Tailwind CSS**, and **next-intl**. Supports French, English, and Arabic with full RTL/LTR awareness and a Cormorant Garamond × Inter editorial design system. Authentication is provided by the Spring Boot API using stateless JWT (HttpOnly cookies), not by any third-party identity provider.
+Premium Moroccan apiculture storefront built with **Next.js 16**, **TypeScript**, **Tailwind CSS**, and **next-intl**. Supports French, English, and Arabic with full RTL/LTR awareness and a Cormorant Garamond × Inter editorial design system. Authentication is provided by the Spring Boot API using stateless JWT (HttpOnly cookies), not by any third-party identity provider.
 
 ## Quick start
 
 ```bash
-npm install
+npm ci
 cp .env.example .env
 npm run dev
 ```
@@ -20,7 +20,6 @@ The web app only reads `NEXT_PUBLIC_*` variables; everything sensitive (JWT secr
 |---|---|
 | `NEXT_PUBLIC_API_URL` | Spring Boot API base URL. Defaults to `http://localhost:8080`. |
 | `PLAYWRIGHT_BASE_URL` | Optional override for E2E. Defaults to `http://localhost:3000`. |
-| `DISABLE_CONTENTLAYER` | Optional `true` — skip MDX content during builds. |
 
 See the [root README](../../README.md#-environment-variables) for the full env-vars table including the backend.
 
@@ -29,7 +28,7 @@ See the [root README](../../README.md#-environment-variables) for the full env-v
 | Command | Description |
 |---|---|
 | `npm run dev` | Next.js dev server on port 3000. |
-| `npm run build` | Contentlayer prebuild + `next build`. |
+| `npm run build` | `next build --webpack`. |
 | `npm run start` | Run the production build. |
 | `npm run typecheck` | `tsc --noEmit`. |
 | `npm run lint` | ESLint (Next.js + TypeScript-checked rules). |

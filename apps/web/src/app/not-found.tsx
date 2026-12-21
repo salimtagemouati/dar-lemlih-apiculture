@@ -1,3 +1,4 @@
+import Link from 'next/link';
 /**
  * Root not-found page.
  *
@@ -16,12 +17,12 @@ export default function NotFound() {
       <p className="text-lg text-charcoal-600 dark:text-charcoal-300">
         Page introuvable — الصفحة غير موجودة — Page not found
       </p>
-      <a
-        href="/"
+      <Link
+        href="/fr"
         className="mt-4 rounded-full bg-amber-500 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600"
       >
         Retour à l&apos;accueil
-      </a>
+      </Link>
     </div>
   );
 }

@@ -33,18 +33,20 @@ const BLOG_POSTS = [
   },
 ];
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }): Promise<Metadata> {
-  const t = await getTranslations({ locale: params.locale, namespace: 'blog' });
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const route = await params;
+  const t = await getTranslations({ locale: route.locale, namespace: 'blog' });
   return {
     title: t('title'),
     description: t('subtitle'),
   };
 }
 
-export default async function BlogPage({ params }: { params: { locale: Locale } }) {
-  setRequestLocale(params.locale);
+export default async function BlogPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const route = await params;
+  setRequestLocale(route.locale);
 
-  const t = await getTranslations({ locale: params.locale, namespace: 'blog' });
+  const t = await getTranslations({ locale: route.locale, namespace: 'blog' });
 
   return (
     <>
@@ -86,7 +88,7 @@ export default async function BlogPage({ params }: { params: { locale: Locale } 
               {/* Content */}
               <div className="flex flex-1 flex-col gap-3 p-6">
                 <time className="text-xs text-charcoal-400 dark:text-charcoal-500">
-                  {new Date(post.date).toLocaleDateString(params.locale === 'ar' ? 'ar-MA' : params.locale === 'fr' ? 'fr-FR' : 'en-US', {
+                  {new Date(post.date).toLocaleDateString(route.locale === 'ar' ? 'ar-MA' : route.locale === 'fr' ? 'fr-FR' : 'en-US', {
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric',

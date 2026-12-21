@@ -21,24 +21,26 @@ import type { Locale } from '@/i18n/routing';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: { locale: Locale; slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale; slug: string }> }): Promise<Metadata> {
+  const route = await params;
   try {
-    const product = await getProductBySlug(params.slug);
+    const product = await getProductBySlug(route.slug);
     return {
-      title: `${localizedProductName(product, params.locale)} · Dar Lemlih`,
-      description: localizedProductDescription(product, params.locale).slice(0, 160) || undefined
+      title: `${localizedProductName(product, route.locale)} · Dar Lemlih`,
+      description: localizedProductDescription(product, route.locale).slice(0, 160) || undefined
     };
   } catch {
     return { title: 'Produit · Dar Lemlih' };
   }
 }
 
-export default async function ProductPage({ params }: { params: { locale: Locale; slug: string } }) {
-  setRequestLocale(params.locale);
+export default async function ProductPage({ params }: { params: Promise<{ locale: Locale; slug: string }> }) {
+  const route = await params;
+  setRequestLocale(route.locale);
 
   let product: Awaited<ReturnType<typeof getProductBySlug>>;
   try {
-    product = await getProductBySlug(params.slug);
+    product = await getProductBySlug(route.slug);
   } catch (e) {
     if (e instanceof ApiClientError && e.status === 404) {
       notFound();
@@ -46,11 +48,11 @@ export default async function ProductPage({ params }: { params: { locale: Locale
     throw e;
   }
 
-  const t = await getTranslations({ locale: params.locale, namespace: 'products' });
-  const tNav = await getTranslations({ locale: params.locale, namespace: 'nav' });
+  const t = await getTranslations({ locale: route.locale, namespace: 'products' });
+  const tNav = await getTranslations({ locale: route.locale, namespace: 'nav' });
 
-  const name = localizedProductName(product, params.locale);
-  const description = localizedProductDescription(product, params.locale);
+  const name = localizedProductName(product, route.locale);
+  const description = localizedProductDescription(product, route.locale);
   const image = resolveImageUrl(product.images?.[0]);
   const outOfStock = product.stockQuantity <= 0;
 
@@ -58,9 +60,9 @@ export default async function ProductPage({ params }: { params: { locale: Locale
     <Section>
       {/* Breadcrumb */}
       <nav className="mb-8 flex items-center gap-2 text-xs text-charcoal-500 dark:text-charcoal-400">
-        <Link href={`/${params.locale}`} className="hover:text-amber-600">{tNav('home')}</Link>
+        <Link href={`/${route.locale}`} className="hover:text-amber-600">{tNav('home')}</Link>
         <span>/</span>
-        <Link href={`/${params.locale}/products`} className="hover:text-amber-600">{tNav('products')}</Link>
+        <Link href={`/${route.locale}/products`} className="hover:text-amber-600">{tNav('products')}</Link>
         {product.categoryName && (
           <>
             <span>/</span>
@@ -121,7 +123,7 @@ export default async function ProductPage({ params }: { params: { locale: Locale
 
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-charcoal-900 dark:text-amber-50">
-              {formatPriceMAD(product.price, params.locale)}
+              {formatPriceMAD(product.price, route.locale)}
             </span>
             {product.weightGrams && (
               <span className="text-charcoal-500">/ {product.weightGrams}g</span>

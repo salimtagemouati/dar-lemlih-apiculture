@@ -9,8 +9,9 @@ import type { CategoryDto, ProductDto } from '@/lib/api/types';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }): Promise<Metadata> {
-  const t = await getTranslations({ locale: params.locale, namespace: 'products' });
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const route = await params;
+  const t = await getTranslations({ locale: route.locale, namespace: 'products' });
   return {
     title: t('title'),
     description: t('subtitle'),
@@ -32,10 +33,11 @@ async function loadCatalog(): Promise<{ products: ProductDto[]; categories: Cate
   }
 }
 
-export default async function ProductsPage({ params }: { params: { locale: Locale } }) {
-  setRequestLocale(params.locale);
+export default async function ProductsPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const route = await params;
+  setRequestLocale(route.locale);
 
-  const t = await getTranslations({ locale: params.locale, namespace: 'products' });
+  const t = await getTranslations({ locale: route.locale, namespace: 'products' });
   const { products, categories, failed } = await loadCatalog();
 
   return (
@@ -61,7 +63,7 @@ export default async function ProductsPage({ params }: { params: { locale: Local
           </div>
         ) : (
           <ProductCatalog
-            locale={params.locale}
+            locale={route.locale}
             initialProducts={products}
             categories={categories}
           />

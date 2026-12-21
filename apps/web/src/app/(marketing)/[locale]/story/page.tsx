@@ -18,18 +18,20 @@ const VALUE_ICONS = {
   regenerative: RefreshCw,
 };
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }): Promise<Metadata> {
-  const t = await getTranslations({ locale: params.locale, namespace: 'story' });
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+  const route = await params;
+  const t = await getTranslations({ locale: route.locale, namespace: 'story' });
   return {
     title: t('title'),
     description: t('heroText'),
   };
 }
 
-export default async function StoryPage({ params }: { params: { locale: Locale } }) {
-  setRequestLocale(params.locale);
+export default async function StoryPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const route = await params;
+  setRequestLocale(route.locale);
 
-  const t = await getTranslations({ locale: params.locale, namespace: 'story' });
+  const t = await getTranslations({ locale: route.locale, namespace: 'story' });
 
   return (
     <>

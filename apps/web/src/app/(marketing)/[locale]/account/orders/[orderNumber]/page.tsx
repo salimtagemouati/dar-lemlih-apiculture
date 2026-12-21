@@ -15,13 +15,14 @@ export const metadata = { title: 'Détail de commande · Dar Lemlih' };
 export default async function OrderDetailPage({
   params
 }: {
-  params: { locale: Locale; orderNumber: string };
+  params: Promise<{ locale: Locale; orderNumber: string }>;
 }) {
-  setRequestLocale(params.locale);
+  const route = await params;
+  setRequestLocale(route.locale);
 
   let order: Awaited<ReturnType<typeof getOrder>>;
   try {
-    order = await getOrder(decodeURIComponent(params.orderNumber));
+    order = await getOrder(decodeURIComponent(route.orderNumber));
   } catch (e) {
     if (e instanceof ApiClientError && (e.status === 404 || e.status === 401)) {
       notFound();
@@ -32,7 +33,7 @@ export default async function OrderDetailPage({
   return (
     <div className="space-y-8">
       <Link
-        href={`/${params.locale}/account/orders` as `/${string}`}
+        href={`/${route.locale}/account/orders` as `/${string}`}
         className="inline-flex items-center gap-1 text-sm font-medium text-charcoal-600 hover:text-amber-600 dark:text-charcoal-400"
       >
         <ChevronLeft className="h-4 w-4" />
@@ -48,7 +49,7 @@ export default async function OrderDetailPage({
             {order.orderNumber}
           </h1>
           <p className="mt-1 text-sm text-charcoal-500 dark:text-charcoal-400">
-            Passée le {formatDate(order.createdAt, params.locale)}
+            Passée le {formatDate(order.createdAt, route.locale)}
           </p>
         </div>
         <OrderStatusBadge status={order.status} />
@@ -67,11 +68,11 @@ export default async function OrderDetailPage({
                   {item.productName}
                 </p>
                 <p className="text-xs text-charcoal-500 dark:text-charcoal-400">
-                  SKU {item.productSku} · {item.quantity} × {formatPriceMAD(item.unitPrice, params.locale)}
+                  SKU {item.productSku} · {item.quantity} × {formatPriceMAD(item.unitPrice, route.locale)}
                 </p>
               </div>
               <p className="text-sm font-semibold text-charcoal-900 dark:text-amber-50">
-                {formatPriceMAD(item.totalPrice, params.locale)}
+                {formatPriceMAD(item.totalPrice, route.locale)}
               </p>
             </li>
           ))}
@@ -81,26 +82,26 @@ export default async function OrderDetailPage({
           <div className="flex justify-between">
             <dt className="text-charcoal-600 dark:text-charcoal-400">Sous-total</dt>
             <dd className="font-medium text-charcoal-900 dark:text-amber-50">
-              {formatPriceMAD(order.subtotal, params.locale)}
+              {formatPriceMAD(order.subtotal, route.locale)}
             </dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-charcoal-600 dark:text-charcoal-400">Livraison</dt>
             <dd className="font-medium text-charcoal-900 dark:text-amber-50">
-              {formatPriceMAD(order.shippingCost, params.locale)}
+              {formatPriceMAD(order.shippingCost, route.locale)}
             </dd>
           </div>
           {order.discount > 0 && (
             <div className="flex justify-between">
               <dt className="text-charcoal-600 dark:text-charcoal-400">Remise</dt>
               <dd className="font-medium text-amber-600">
-                – {formatPriceMAD(order.discount, params.locale)}
+                – {formatPriceMAD(order.discount, route.locale)}
               </dd>
             </div>
           )}
           <div className="mt-3 flex justify-between border-t border-sand-100 pt-3 text-base font-bold dark:border-charcoal-800">
             <dt>Total</dt>
-            <dd className="text-amber-600">{formatPriceMAD(order.total, params.locale)}</dd>
+            <dd className="text-amber-600">{formatPriceMAD(order.total, route.locale)}</dd>
           </div>
         </dl>
       </section>

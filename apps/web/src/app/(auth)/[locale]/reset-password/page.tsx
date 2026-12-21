@@ -16,15 +16,15 @@ export default async function ResetPasswordPage({
   params,
   searchParams
 }: {
-  params: { locale: Locale };
-  searchParams: { [key: string]: string | string[] | undefined };
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { locale } = params;
+  const { locale } = await params;
   if (!locales.includes(locale)) notFound();
   setRequestLocale(locale);
 
   const messages = await getMessages();
-  const tokenRaw = searchParams.token;
+  const tokenRaw = (await searchParams).token;
   const token = typeof tokenRaw === 'string' ? tokenRaw : '';
 
   return (

@@ -99,7 +99,7 @@ export function ProductCatalog({ locale, initialProducts, categories }: ProductC
                       src={image}
                       alt={name}
                       fill
-                      className="object-cover transition-transform duration-[400ms] ease-out group-hover:scale-[1.03]"
+                      className="object-cover transition-transform [transition-duration:400ms] ease-out group-hover:scale-[1.03]"
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
 

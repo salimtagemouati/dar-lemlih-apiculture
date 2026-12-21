@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useHydrated } from './use-hydrated';
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -30,9 +31,8 @@ export function CartSheet() {
   const removeItem = useCart(state => state.removeItem);
 
   // Avoid SSR/CSR hydration mismatch on the badge count
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [open, setOpen] = useState(false);
-  useEffect(() => setMounted(true), []);
 
   const totalItems = mounted ? cart?.totalItems ?? 0 : 0;
   const items = cart?.items ?? [];

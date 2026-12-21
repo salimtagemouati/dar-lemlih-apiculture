@@ -1,35 +1,32 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Inter, Noto_Sans_Arabic } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import Providers from './providers';
 import './globals.css';
 import { defaultLocale, isRTL } from '@/i18n/routing';
 
-// Display: Cormorant Garamond — premium editorial serif used for hero headings,
-// product names, section H2s. Loaded with light + regular + semibold weights
-// and italic variants for tasting-note flourishes.
-const display = Cormorant_Garamond({
-  subsets: ['latin'],
+// Bundle the locked font files without fetching Google CSS at build time.
+const display = localFont({
+  src: [
+    { path: '../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2', weight: '300 600', style: 'normal' },
+    { path: '../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-italic.woff2', weight: '300 600', style: 'italic' }
+  ],
   display: 'swap',
-  weight: ['300', '400', '500', '600'],
-  style: ['normal', 'italic'],
   variable: '--font-display'
 });
 
-// Body: Inter — modern, neutral, excellent at small sizes.
-const sans = Inter({
-  subsets: ['latin'],
+const sans = localFont({
+  src: '../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  weight: '300 600',
   display: 'swap',
-  weight: ['300', '400', '500', '600'],
   variable: '--font-sans'
 });
 
-// RTL fallback for Arabic locale.
-const arabic = Noto_Sans_Arabic({
-  subsets: ['arabic'],
+const arabic = localFont({
+  src: '../../node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2',
+  weight: '400 700',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
   variable: '--font-arabic'
 });
 

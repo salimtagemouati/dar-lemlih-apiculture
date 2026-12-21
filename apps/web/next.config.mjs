@@ -1,11 +1,10 @@
 import createNextIntlPlugin from 'next-intl/plugin';
-import { withContentlayer } from 'next-contentlayer';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig = {
+  typedRoutes: true,
   experimental: {
-    typedRoutes: true,
     optimizePackageImports: ['lucide-react', 'framer-motion']
   },
   images: {
@@ -17,14 +16,10 @@ const nextConfig = {
     ],
     formats: ['image/avif', 'image/webp']
   },
-  eslint: {
-    dirs: ['src']
-  },
   typescript: {
     ignoreBuildErrors: false
   }
 };
 
-const disableContentlayer = process.env.DISABLE_CONTENTLAYER === 'true';
 
-export default disableContentlayer ? withNextIntl(nextConfig) : withContentlayer(withNextIntl(nextConfig));
+export default withNextIntl(nextConfig);

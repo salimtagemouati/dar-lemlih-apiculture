@@ -12,8 +12,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = { title: 'Commande · Dar Lemlih' };
 
-export default async function CheckoutPage({ params }: { params: { locale: Locale } }) {
-  const { locale } = params;
+export default async function CheckoutPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
   setRequestLocale(locale);
 
   const session = await getSessionAction();
